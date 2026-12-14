@@ -1,23 +1,41 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Contenidos API SIMIT</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>:root{color-scheme:light dark;
---font-anthropic-sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
---color-bg:#f4f6fb;--color-panel:#ffffff;--color-fg:#0f172a;--color-fg-muted:#64748b;--color-border-line:#e5e9f2;--color-bad:#dc2626;
---cds-font-size-caption:.8rem;--cds-font-size-body:.95rem;--cds-font-size-heading:1.05rem;
---cds-gap-sm:.5rem;--cds-gap-md:1rem;--cds-gap-lg:1.5rem;--cds-pad-xs:.35rem;--cds-pad-sm:.6rem;--cds-pad-lg:1.25rem;--cds-pad-xl:2.5rem;
---cds-radius:.5rem;--cds-chart-grid:#e2e8f0;--cds-chart-axis:#94a3b8;--cds-surface-popover:#ffffff;--cds-border:#e2e8f0;
---cds-shadow-popover:0 6px 20px rgba(15,23,42,.12);--cds-text-secondary:#64748b;--cds-dur-slow:.3s}
-@media (prefers-color-scheme:dark){:root{--color-bg:#0b1220;--color-panel:#131c2e;--color-fg:#e2e8f0;--color-fg-muted:#94a3b8;--color-border-line:#243049;
---cds-chart-grid:#243049;--cds-chart-axis:#475569;--cds-surface-popover:#1a2438;--cds-border:#2c3a55;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.4);--cds-text-secondary:#94a3b8}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);padding:clamp(1rem,4vw,3rem)}
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root {
+  --font-anthropic-sans: 'Inter', system-ui, sans-serif;
+  --cds-gap-lg: 1.5rem; --cds-gap-md: 1rem; --cds-gap-sm: .5rem; --cds-gap-xl: 2rem;
+  --cds-pad-xl: 2.5rem; --cds-pad-lg: 1.5rem; --cds-pad-sm: .5rem; --cds-pad-xs: .3rem;
+  --cds-radius: .5rem;
+  --cds-font-size-caption: .8rem; --cds-font-size-body: .95rem; --cds-font-size-heading: 1.15rem;
+  --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+  --cds-surface-popover: #fff; --cds-border: #e2e8f0; --cds-text-secondary: #64748b;
+  --cds-chart-grid: #e2e8f0; --cds-chart-axis: #cbd5e1; --cds-dur-slow: .3s;
+  --color-fg: #0f172a; --color-fg-muted: #64748b; --color-bg: #f8fafc;
+  --color-panel: #ffffff; --color-border-line: #e2e8f0; --color-bad: #dc2626;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cds-surface-popover: #1e293b; --cds-border: #334155; --cds-text-secondary: #94a3b8;
+    --cds-chart-grid: #334155; --cds-chart-axis: #475569;
+    --color-fg: #f1f5f9; --color-fg-muted: #94a3b8; --color-bg: #0b1220;
+    --color-panel: #111827; --color-border-line: #334155; --color-bad: #f87171;
+  }
+}
+:root[data-theme="dark"] {
+  --cds-surface-popover: #1e293b; --cds-border: #334155; --cds-text-secondary: #94a3b8;
+  --cds-chart-grid: #334155; --cds-chart-axis: #475569;
+  --color-fg: #f1f5f9; --color-fg-muted: #94a3b8; --color-bg: #0b1220;
+  --color-panel: #111827; --color-border-line: #334155; --color-bad: #f87171;
+}
+body { margin: 0; padding: 2rem 1rem; background: var(--color-bg); }
 
 .sm-page{font-family:var(--font-anthropic-sans);display:flex;flex-direction:column;gap:var(--cds-gap-lg);max-width:76rem;margin-inline:auto;color:var(--color-fg)}
 .sm-eyebrow{display:inline-flex;align-items:center;gap:.4rem;font-size:var(--cds-font-size-caption);letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--color-fg-muted);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:999px;padding:.2rem .7rem}
@@ -66,21 +84,20 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .sm-fail{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:280px;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
 .sm-fail::before{content:"";width:.375rem;height:.375rem;border-radius:50%;background:var(--color-bad)}
 [data-dash-source-state=refreshing]{opacity:.5;transition:opacity var(--cds-dur-slow)}
+
 </style>
 </head>
 <body>
-
-
 <div class="sm-page">
   <header>
     <span class="sm-eyebrow">∿ Plataforma de gestión diaria</span>
     <h1 class="sm-title" id="titulo">Dashboard Contenidos API SIMIT</h1>
-    <p class="sm-sub">Registro diario de acciones, difusión por red y consolidado ejecutivo para medir alcance e impacto de los contenidos. Periodo: 23 de octubre al 28 de noviembre de 2026.</p>
+    <p class="sm-sub">Registro diario de acciones, difusión por red y consolidado ejecutivo para medir alcance e impacto de los contenidos. Periodo: 23 de octubre al 13 de diciembre de 2026.</p>
     <div class="sm-filter">
       <label for="sm-desde">Ver datos de</label>
-      <input type="date" id="sm-desde" class="sm-fecha" min="2026-10-23" max="2026-11-28" value="2026-10-23" aria-label="Desde">
+      <input type="date" id="sm-desde" class="sm-fecha" min="2026-10-23" max="2026-12-13" value="2026-10-23" aria-label="Desde">
       <span class="sm-filter-hasta">a</span>
-      <input type="date" id="sm-hasta" class="sm-fecha" min="2026-10-23" max="2026-11-28" value="2026-11-28" aria-label="Hasta">
+      <input type="date" id="sm-hasta" class="sm-fecha" min="2026-10-23" max="2026-12-13" value="2026-12-13" aria-label="Hasta">
     </div>
   </header>
 
@@ -155,934 +172,26 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     </div>
   </section>
 </div>
-
-
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script>
-window.DATOS = {
- "indicadores": [
-  {
-   "fecha": "2026-10-23",
-   "etiqueta": "23 oct",
-   "onda_expansiva": 155564,
-   "interacciones": 311,
-   "compartidos": 20,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 547,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-24",
-   "etiqueta": "24 oct",
-   "onda_expansiva": 234057,
-   "interacciones": 468,
-   "compartidos": 31,
-   "comentarios": 43,
-   "difusion": 84,
-   "seguidores": 12,
-   "realizados": 8,
-   "difundidos": 17,
-   "reproducciones": 823,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-25",
-   "etiqueta": "25 oct",
-   "onda_expansiva": 187132,
-   "interacciones": 374,
-   "compartidos": 25,
-   "comentarios": 35,
-   "difusion": 67,
-   "seguidores": 10,
-   "realizados": 7,
-   "difundidos": 14,
-   "reproducciones": 658,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-26",
-   "etiqueta": "26 oct",
-   "onda_expansiva": 209031,
-   "interacciones": 418,
-   "compartidos": 27,
-   "comentarios": 39,
-   "difusion": 75,
-   "seguidores": 11,
-   "realizados": 7,
-   "difundidos": 15,
-   "reproducciones": 735,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-27",
-   "etiqueta": "27 oct",
-   "onda_expansiva": 166087,
-   "interacciones": 332,
-   "compartidos": 22,
-   "comentarios": 31,
-   "difusion": 60,
-   "seguidores": 9,
-   "realizados": 6,
-   "difundidos": 12,
-   "reproducciones": 584,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-28",
-   "etiqueta": "28 oct",
-   "onda_expansiva": 156133,
-   "interacciones": 312,
-   "compartidos": 21,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 549,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-29",
-   "etiqueta": "29 oct",
-   "onda_expansiva": 216141,
-   "interacciones": 433,
-   "compartidos": 28,
-   "comentarios": 40,
-   "difusion": 78,
-   "seguidores": 11,
-   "realizados": 8,
-   "difundidos": 16,
-   "reproducciones": 760,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-30",
-   "etiqueta": "30 oct",
-   "onda_expansiva": 155564,
-   "interacciones": 311,
-   "compartidos": 20,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 547,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-10-31",
-   "etiqueta": "31 oct",
-   "onda_expansiva": 234057,
-   "interacciones": 468,
-   "compartidos": 31,
-   "comentarios": 43,
-   "difusion": 84,
-   "seguidores": 12,
-   "realizados": 8,
-   "difundidos": 17,
-   "reproducciones": 823,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-01",
-   "etiqueta": "1 nov",
-   "onda_expansiva": 187132,
-   "interacciones": 374,
-   "compartidos": 25,
-   "comentarios": 35,
-   "difusion": 67,
-   "seguidores": 10,
-   "realizados": 7,
-   "difundidos": 14,
-   "reproducciones": 658,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-02",
-   "etiqueta": "2 nov",
-   "onda_expansiva": 209031,
-   "interacciones": 418,
-   "compartidos": 27,
-   "comentarios": 39,
-   "difusion": 75,
-   "seguidores": 11,
-   "realizados": 7,
-   "difundidos": 15,
-   "reproducciones": 735,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-03",
-   "etiqueta": "3 nov",
-   "onda_expansiva": 166087,
-   "interacciones": 332,
-   "compartidos": 22,
-   "comentarios": 31,
-   "difusion": 60,
-   "seguidores": 9,
-   "realizados": 6,
-   "difundidos": 12,
-   "reproducciones": 584,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-04",
-   "etiqueta": "4 nov",
-   "onda_expansiva": 156133,
-   "interacciones": 312,
-   "compartidos": 21,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 549,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-05",
-   "etiqueta": "5 nov",
-   "onda_expansiva": 216141,
-   "interacciones": 433,
-   "compartidos": 28,
-   "comentarios": 40,
-   "difusion": 78,
-   "seguidores": 11,
-   "realizados": 8,
-   "difundidos": 16,
-   "reproducciones": 760,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-06",
-   "etiqueta": "6 nov",
-   "onda_expansiva": 155564,
-   "interacciones": 311,
-   "compartidos": 20,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 547,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-07",
-   "etiqueta": "7 nov",
-   "onda_expansiva": 234057,
-   "interacciones": 468,
-   "compartidos": 31,
-   "comentarios": 43,
-   "difusion": 84,
-   "seguidores": 12,
-   "realizados": 8,
-   "difundidos": 17,
-   "reproducciones": 823,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-08",
-   "etiqueta": "8 nov",
-   "onda_expansiva": 187132,
-   "interacciones": 374,
-   "compartidos": 25,
-   "comentarios": 35,
-   "difusion": 67,
-   "seguidores": 10,
-   "realizados": 7,
-   "difundidos": 14,
-   "reproducciones": 658,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-09",
-   "etiqueta": "9 nov",
-   "onda_expansiva": 209031,
-   "interacciones": 418,
-   "compartidos": 27,
-   "comentarios": 39,
-   "difusion": 75,
-   "seguidores": 11,
-   "realizados": 7,
-   "difundidos": 15,
-   "reproducciones": 735,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-10",
-   "etiqueta": "10 nov",
-   "onda_expansiva": 166087,
-   "interacciones": 332,
-   "compartidos": 22,
-   "comentarios": 31,
-   "difusion": 60,
-   "seguidores": 9,
-   "realizados": 6,
-   "difundidos": 12,
-   "reproducciones": 584,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-11",
-   "etiqueta": "11 nov",
-   "onda_expansiva": 156133,
-   "interacciones": 312,
-   "compartidos": 21,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 549,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-12",
-   "etiqueta": "12 nov",
-   "onda_expansiva": 216141,
-   "interacciones": 433,
-   "compartidos": 28,
-   "comentarios": 40,
-   "difusion": 78,
-   "seguidores": 11,
-   "realizados": 8,
-   "difundidos": 16,
-   "reproducciones": 760,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-13",
-   "etiqueta": "13 nov",
-   "onda_expansiva": 155564,
-   "interacciones": 311,
-   "compartidos": 20,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 547,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-14",
-   "etiqueta": "14 nov",
-   "onda_expansiva": 234057,
-   "interacciones": 468,
-   "compartidos": 31,
-   "comentarios": 43,
-   "difusion": 84,
-   "seguidores": 12,
-   "realizados": 8,
-   "difundidos": 17,
-   "reproducciones": 823,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-15",
-   "etiqueta": "15 nov",
-   "onda_expansiva": 187132,
-   "interacciones": 374,
-   "compartidos": 25,
-   "comentarios": 35,
-   "difusion": 67,
-   "seguidores": 10,
-   "realizados": 7,
-   "difundidos": 14,
-   "reproducciones": 658,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-16",
-   "etiqueta": "16 nov",
-   "onda_expansiva": 209031,
-   "interacciones": 418,
-   "compartidos": 27,
-   "comentarios": 39,
-   "difusion": 75,
-   "seguidores": 11,
-   "realizados": 7,
-   "difundidos": 15,
-   "reproducciones": 735,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-17",
-   "etiqueta": "17 nov",
-   "onda_expansiva": 166087,
-   "interacciones": 332,
-   "compartidos": 22,
-   "comentarios": 31,
-   "difusion": 60,
-   "seguidores": 9,
-   "realizados": 6,
-   "difundidos": 12,
-   "reproducciones": 584,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-18",
-   "etiqueta": "18 nov",
-   "onda_expansiva": 156133,
-   "interacciones": 312,
-   "compartidos": 21,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 549,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-19",
-   "etiqueta": "19 nov",
-   "onda_expansiva": 216141,
-   "interacciones": 433,
-   "compartidos": 28,
-   "comentarios": 40,
-   "difusion": 78,
-   "seguidores": 11,
-   "realizados": 8,
-   "difundidos": 16,
-   "reproducciones": 760,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-20",
-   "etiqueta": "20 nov",
-   "onda_expansiva": 155564,
-   "interacciones": 311,
-   "compartidos": 20,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 547,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-21",
-   "etiqueta": "21 nov",
-   "onda_expansiva": 234057,
-   "interacciones": 468,
-   "compartidos": 31,
-   "comentarios": 43,
-   "difusion": 84,
-   "seguidores": 12,
-   "realizados": 8,
-   "difundidos": 17,
-   "reproducciones": 823,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-22",
-   "etiqueta": "22 nov",
-   "onda_expansiva": 187132,
-   "interacciones": 374,
-   "compartidos": 25,
-   "comentarios": 35,
-   "difusion": 67,
-   "seguidores": 10,
-   "realizados": 7,
-   "difundidos": 14,
-   "reproducciones": 658,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-23",
-   "etiqueta": "23 nov",
-   "onda_expansiva": 209031,
-   "interacciones": 418,
-   "compartidos": 27,
-   "comentarios": 39,
-   "difusion": 75,
-   "seguidores": 11,
-   "realizados": 7,
-   "difundidos": 15,
-   "reproducciones": 735,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-24",
-   "etiqueta": "24 nov",
-   "onda_expansiva": 166087,
-   "interacciones": 332,
-   "compartidos": 22,
-   "comentarios": 31,
-   "difusion": 60,
-   "seguidores": 9,
-   "realizados": 6,
-   "difundidos": 12,
-   "reproducciones": 584,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-25",
-   "etiqueta": "25 nov",
-   "onda_expansiva": 156133,
-   "interacciones": 312,
-   "compartidos": 21,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 549,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-26",
-   "etiqueta": "26 nov",
-   "onda_expansiva": 216141,
-   "interacciones": 433,
-   "compartidos": 28,
-   "comentarios": 40,
-   "difusion": 78,
-   "seguidores": 11,
-   "realizados": 8,
-   "difundidos": 16,
-   "reproducciones": 760,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-27",
-   "etiqueta": "27 nov",
-   "onda_expansiva": 155564,
-   "interacciones": 311,
-   "compartidos": 20,
-   "comentarios": 29,
-   "difusion": 56,
-   "seguidores": 8,
-   "realizados": 5,
-   "difundidos": 12,
-   "reproducciones": 547,
-   "redes": 3
-  },
-  {
-   "fecha": "2026-11-28",
-   "etiqueta": "28 nov",
-   "onda_expansiva": 234057,
-   "interacciones": 468,
-   "compartidos": 31,
-   "comentarios": 43,
-   "difusion": 84,
-   "seguidores": 12,
-   "realizados": 8,
-   "difundidos": 17,
-   "reproducciones": 823,
-   "redes": 3
-  },
-  {
-   "fecha": "all",
-   "etiqueta": "Todo el periodo (23 oct–28 nov)",
-   "onda_expansiva": 7010346,
-   "interacciones": 14019,
-   "compartidos": 921,
-   "comentarios": 1302,
-   "difusion": 2520,
-   "seguidores": 365,
-   "realizados": 243,
-   "difundidos": 519,
-   "reproducciones": 24650,
-   "redes": 3
-  }
- ],
- "reproducciones_diarias": [
-  {
-   "fecha": "2026-10-23",
-   "reproducciones": 547,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-24",
-   "reproducciones": 823,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-25",
-   "reproducciones": 658,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-26",
-   "reproducciones": 735,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-27",
-   "reproducciones": 584,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-28",
-   "reproducciones": 549,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-29",
-   "reproducciones": 760,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-30",
-   "reproducciones": 547,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-10-31",
-   "reproducciones": 823,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-01",
-   "reproducciones": 658,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-02",
-   "reproducciones": 735,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-03",
-   "reproducciones": 584,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-04",
-   "reproducciones": 549,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-05",
-   "reproducciones": 760,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-06",
-   "reproducciones": 547,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-07",
-   "reproducciones": 823,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-08",
-   "reproducciones": 658,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-09",
-   "reproducciones": 735,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-10",
-   "reproducciones": 584,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-11",
-   "reproducciones": 549,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-12",
-   "reproducciones": 760,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-13",
-   "reproducciones": 547,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-14",
-   "reproducciones": 823,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-15",
-   "reproducciones": 658,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-16",
-   "reproducciones": 735,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-17",
-   "reproducciones": 584,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-18",
-   "reproducciones": 549,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-19",
-   "reproducciones": 760,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-20",
-   "reproducciones": 547,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-21",
-   "reproducciones": 823,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-22",
-   "reproducciones": 658,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-23",
-   "reproducciones": 735,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-24",
-   "reproducciones": 584,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-25",
-   "reproducciones": 549,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-26",
-   "reproducciones": 760,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-27",
-   "reproducciones": 547,
-   "tipo": "real"
-  },
-  {
-   "fecha": "2026-11-28",
-   "reproducciones": 823,
-   "tipo": "real"
-  }
- ],
- "acciones_por_red": [
-  {
-   "fecha": "2026-10-23",
-   "meta_pct": 90.2,
-   "tiktok_pct": 9.8
-  },
-  {
-   "fecha": "2026-10-24",
-   "meta_pct": 80.4,
-   "tiktok_pct": 19.6
-  },
-  {
-   "fecha": "2026-10-25",
-   "meta_pct": 84.4,
-   "tiktok_pct": 15.6
-  },
-  {
-   "fecha": "2026-10-26",
-   "meta_pct": 83.6,
-   "tiktok_pct": 16.4
-  },
-  {
-   "fecha": "2026-10-27",
-   "meta_pct": 91.8,
-   "tiktok_pct": 8.2
-  },
-  {
-   "fecha": "2026-10-28",
-   "meta_pct": 90.8,
-   "tiktok_pct": 9.2
-  },
-  {
-   "fecha": "2026-10-29",
-   "meta_pct": 94.3,
-   "tiktok_pct": 5.7
-  },
-  {
-   "fecha": "2026-10-30",
-   "meta_pct": 81.4,
-   "tiktok_pct": 18.6
-  },
-  {
-   "fecha": "2026-10-31",
-   "meta_pct": 86.8,
-   "tiktok_pct": 13.2
-  },
-  {
-   "fecha": "2026-11-01",
-   "meta_pct": 80.5,
-   "tiktok_pct": 19.5
-  },
-  {
-   "fecha": "2026-11-02",
-   "meta_pct": 83.5,
-   "tiktok_pct": 16.5
-  },
-  {
-   "fecha": "2026-11-03",
-   "meta_pct": 88.1,
-   "tiktok_pct": 11.9
-  },
-  {
-   "fecha": "2026-11-04",
-   "meta_pct": 80.4,
-   "tiktok_pct": 19.6
-  },
-  {
-   "fecha": "2026-11-05",
-   "meta_pct": 89.3,
-   "tiktok_pct": 10.7
-  },
-  {
-   "fecha": "2026-11-06",
-   "meta_pct": 90.9,
-   "tiktok_pct": 9.1
-  },
-  {
-   "fecha": "2026-11-07",
-   "meta_pct": 87.8,
-   "tiktok_pct": 12.2
-  },
-  {
-   "fecha": "2026-11-08",
-   "meta_pct": 87.8,
-   "tiktok_pct": 12.2
-  },
-  {
-   "fecha": "2026-11-09",
-   "meta_pct": 85.5,
-   "tiktok_pct": 14.5
-  },
-  {
-   "fecha": "2026-11-10",
-   "meta_pct": 93.3,
-   "tiktok_pct": 6.7
-  },
-  {
-   "fecha": "2026-11-11",
-   "meta_pct": 84.2,
-   "tiktok_pct": 15.8
-  },
-  {
-   "fecha": "2026-11-12",
-   "meta_pct": 81.6,
-   "tiktok_pct": 18.4
-  },
-  {
-   "fecha": "2026-11-13",
-   "meta_pct": 82.7,
-   "tiktok_pct": 17.3
-  },
-  {
-   "fecha": "2026-11-14",
-   "meta_pct": 88.9,
-   "tiktok_pct": 11.1
-  },
-  {
-   "fecha": "2026-11-15",
-   "meta_pct": 93.9,
-   "tiktok_pct": 6.1
-  },
-  {
-   "fecha": "2026-11-16",
-   "meta_pct": 88.6,
-   "tiktok_pct": 11.4
-  },
-  {
-   "fecha": "2026-11-17",
-   "meta_pct": 80.6,
-   "tiktok_pct": 19.4
-  },
-  {
-   "fecha": "2026-11-18",
-   "meta_pct": 84.0,
-   "tiktok_pct": 16.0
-  },
-  {
-   "fecha": "2026-11-19",
-   "meta_pct": 81.6,
-   "tiktok_pct": 18.4
-  },
-  {
-   "fecha": "2026-11-20",
-   "meta_pct": 85.0,
-   "tiktok_pct": 15.0
-  },
-  {
-   "fecha": "2026-11-21",
-   "meta_pct": 85.3,
-   "tiktok_pct": 14.7
-  },
-  {
-   "fecha": "2026-11-22",
-   "meta_pct": 94.5,
-   "tiktok_pct": 5.5
-  },
-  {
-   "fecha": "2026-11-23",
-   "meta_pct": 87.7,
-   "tiktok_pct": 12.3
-  },
-  {
-   "fecha": "2026-11-24",
-   "meta_pct": 93.1,
-   "tiktok_pct": 6.9
-  },
-  {
-   "fecha": "2026-11-25",
-   "meta_pct": 92.9,
-   "tiktok_pct": 7.1
-  },
-  {
-   "fecha": "2026-11-26",
-   "meta_pct": 81.9,
-   "tiktok_pct": 18.1
-  },
-  {
-   "fecha": "2026-11-27",
-   "meta_pct": 82.2,
-   "tiktok_pct": 17.8
-  },
-  {
-   "fecha": "2026-11-28",
-   "meta_pct": 95.1,
-   "tiktok_pct": 4.9
-  }
- ]
+window.DATOS = {"indicadores": [{"fecha": "2026-10-23", "etiqueta": "23 oct", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-10-24", "etiqueta": "24 oct", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-10-25", "etiqueta": "25 oct", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "2026-10-26", "etiqueta": "26 oct", "onda_expansiva": 209031, "interacciones": 418, "compartidos": 27, "comentarios": 39, "difusion": 75, "seguidores": 11, "realizados": 7, "difundidos": 15, "reproducciones": 735, "redes": 3}, {"fecha": "2026-10-27", "etiqueta": "27 oct", "onda_expansiva": 166087, "interacciones": 332, "compartidos": 22, "comentarios": 31, "difusion": 60, "seguidores": 9, "realizados": 6, "difundidos": 12, "reproducciones": 584, "redes": 3}, {"fecha": "2026-10-28", "etiqueta": "28 oct", "onda_expansiva": 156133, "interacciones": 312, "compartidos": 21, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 549, "redes": 3}, {"fecha": "2026-10-29", "etiqueta": "29 oct", "onda_expansiva": 216141, "interacciones": 433, "compartidos": 28, "comentarios": 40, "difusion": 78, "seguidores": 11, "realizados": 8, "difundidos": 16, "reproducciones": 760, "redes": 3}, {"fecha": "2026-10-30", "etiqueta": "30 oct", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-10-31", "etiqueta": "31 oct", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-11-01", "etiqueta": "1 nov", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "2026-11-02", "etiqueta": "2 nov", "onda_expansiva": 209031, "interacciones": 418, "compartidos": 27, "comentarios": 39, "difusion": 75, "seguidores": 11, "realizados": 7, "difundidos": 15, "reproducciones": 735, "redes": 3}, {"fecha": "2026-11-03", "etiqueta": "3 nov", "onda_expansiva": 166087, "interacciones": 332, "compartidos": 22, "comentarios": 31, "difusion": 60, "seguidores": 9, "realizados": 6, "difundidos": 12, "reproducciones": 584, "redes": 3}, {"fecha": "2026-11-04", "etiqueta": "4 nov", "onda_expansiva": 156133, "interacciones": 312, "compartidos": 21, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 549, "redes": 3}, {"fecha": "2026-11-05", "etiqueta": "5 nov", "onda_expansiva": 216141, "interacciones": 433, "compartidos": 28, "comentarios": 40, "difusion": 78, "seguidores": 11, "realizados": 8, "difundidos": 16, "reproducciones": 760, "redes": 3}, {"fecha": "2026-11-06", "etiqueta": "6 nov", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-11-07", "etiqueta": "7 nov", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-11-08", "etiqueta": "8 nov", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "2026-11-09", "etiqueta": "9 nov", "onda_expansiva": 209031, "interacciones": 418, "compartidos": 27, "comentarios": 39, "difusion": 75, "seguidores": 11, "realizados": 7, "difundidos": 15, "reproducciones": 735, "redes": 3}, {"fecha": "2026-11-10", "etiqueta": "10 nov", "onda_expansiva": 166087, "interacciones": 332, "compartidos": 22, "comentarios": 31, "difusion": 60, "seguidores": 9, "realizados": 6, "difundidos": 12, "reproducciones": 584, "redes": 3}, {"fecha": "2026-11-11", "etiqueta": "11 nov", "onda_expansiva": 156133, "interacciones": 312, "compartidos": 21, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 549, "redes": 3}, {"fecha": "2026-11-12", "etiqueta": "12 nov", "onda_expansiva": 216141, "interacciones": 433, "compartidos": 28, "comentarios": 40, "difusion": 78, "seguidores": 11, "realizados": 8, "difundidos": 16, "reproducciones": 760, "redes": 3}, {"fecha": "2026-11-13", "etiqueta": "13 nov", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-11-14", "etiqueta": "14 nov", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-11-15", "etiqueta": "15 nov", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "2026-11-16", "etiqueta": "16 nov", "onda_expansiva": 209031, "interacciones": 418, "compartidos": 27, "comentarios": 39, "difusion": 75, "seguidores": 11, "realizados": 7, "difundidos": 15, "reproducciones": 735, "redes": 3}, {"fecha": "2026-11-17", "etiqueta": "17 nov", "onda_expansiva": 166087, "interacciones": 332, "compartidos": 22, "comentarios": 31, "difusion": 60, "seguidores": 9, "realizados": 6, "difundidos": 12, "reproducciones": 584, "redes": 3}, {"fecha": "2026-11-18", "etiqueta": "18 nov", "onda_expansiva": 156133, "interacciones": 312, "compartidos": 21, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 549, "redes": 3}, {"fecha": "2026-11-19", "etiqueta": "19 nov", "onda_expansiva": 216141, "interacciones": 433, "compartidos": 28, "comentarios": 40, "difusion": 78, "seguidores": 11, "realizados": 8, "difundidos": 16, "reproducciones": 760, "redes": 3}, {"fecha": "2026-11-20", "etiqueta": "20 nov", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-11-21", "etiqueta": "21 nov", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-11-22", "etiqueta": "22 nov", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "2026-11-23", "etiqueta": "23 nov", "onda_expansiva": 209031, "interacciones": 418, "compartidos": 27, "comentarios": 39, "difusion": 75, "seguidores": 11, "realizados": 7, "difundidos": 15, "reproducciones": 735, "redes": 3}, {"fecha": "2026-11-24", "etiqueta": "24 nov", "onda_expansiva": 166087, "interacciones": 332, "compartidos": 22, "comentarios": 31, "difusion": 60, "seguidores": 9, "realizados": 6, "difundidos": 12, "reproducciones": 584, "redes": 3}, {"fecha": "2026-11-25", "etiqueta": "25 nov", "onda_expansiva": 156133, "interacciones": 312, "compartidos": 21, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 549, "redes": 3}, {"fecha": "2026-11-26", "etiqueta": "26 nov", "onda_expansiva": 216141, "interacciones": 433, "compartidos": 28, "comentarios": 40, "difusion": 78, "seguidores": 11, "realizados": 8, "difundidos": 16, "reproducciones": 760, "redes": 3}, {"fecha": "2026-11-27", "etiqueta": "27 nov", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-11-28", "etiqueta": "28 nov", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-11-29", "etiqueta": "29 nov", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "2026-11-30", "etiqueta": "30 nov", "onda_expansiva": 209031, "interacciones": 418, "compartidos": 27, "comentarios": 39, "difusion": 75, "seguidores": 11, "realizados": 7, "difundidos": 15, "reproducciones": 735, "redes": 3}, {"fecha": "2026-12-01", "etiqueta": "1 dic", "onda_expansiva": 166087, "interacciones": 332, "compartidos": 22, "comentarios": 31, "difusion": 60, "seguidores": 9, "realizados": 6, "difundidos": 12, "reproducciones": 584, "redes": 3}, {"fecha": "2026-12-02", "etiqueta": "2 dic", "onda_expansiva": 156133, "interacciones": 312, "compartidos": 21, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 549, "redes": 3}, {"fecha": "2026-12-03", "etiqueta": "3 dic", "onda_expansiva": 216141, "interacciones": 433, "compartidos": 28, "comentarios": 40, "difusion": 78, "seguidores": 11, "realizados": 8, "difundidos": 16, "reproducciones": 760, "redes": 3}, {"fecha": "2026-12-04", "etiqueta": "4 dic", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-12-05", "etiqueta": "5 dic", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-12-06", "etiqueta": "6 dic", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "2026-12-07", "etiqueta": "7 dic", "onda_expansiva": 209031, "interacciones": 418, "compartidos": 27, "comentarios": 39, "difusion": 75, "seguidores": 11, "realizados": 7, "difundidos": 15, "reproducciones": 735, "redes": 3}, {"fecha": "2026-12-08", "etiqueta": "8 dic", "onda_expansiva": 166087, "interacciones": 332, "compartidos": 22, "comentarios": 31, "difusion": 60, "seguidores": 9, "realizados": 6, "difundidos": 12, "reproducciones": 584, "redes": 3}, {"fecha": "2026-12-09", "etiqueta": "9 dic", "onda_expansiva": 156133, "interacciones": 312, "compartidos": 21, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 549, "redes": 3}, {"fecha": "2026-12-10", "etiqueta": "10 dic", "onda_expansiva": 216141, "interacciones": 433, "compartidos": 28, "comentarios": 40, "difusion": 78, "seguidores": 11, "realizados": 8, "difundidos": 16, "reproducciones": 760, "redes": 3}, {"fecha": "2026-12-11", "etiqueta": "11 dic", "onda_expansiva": 155564, "interacciones": 311, "compartidos": 20, "comentarios": 29, "difusion": 56, "seguidores": 8, "realizados": 5, "difundidos": 12, "reproducciones": 547, "redes": 3}, {"fecha": "2026-12-12", "etiqueta": "12 dic", "onda_expansiva": 234057, "interacciones": 468, "compartidos": 31, "comentarios": 43, "difusion": 84, "seguidores": 12, "realizados": 8, "difundidos": 17, "reproducciones": 823, "redes": 3}, {"fecha": "2026-12-13", "etiqueta": "13 dic", "onda_expansiva": 187132, "interacciones": 374, "compartidos": 25, "comentarios": 35, "difusion": 67, "seguidores": 10, "realizados": 7, "difundidos": 14, "reproducciones": 658, "redes": 3}, {"fecha": "all", "etiqueta": "Todo el periodo (23 oct-13 dic)", "onda_expansiva": 9845768, "interacciones": 19689, "compartidos": 1294, "comentarios": 1829, "difusion": 3539, "seguidores": 513, "realizados": 342, "difundidos": 729, "reproducciones": 34620, "redes": 3}], "reproducciones_diarias": [{"fecha": "2026-10-23", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-10-24", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-10-25", "reproducciones": 658, "tipo": "real"}, {"fecha": "2026-10-26", "reproducciones": 735, "tipo": "real"}, {"fecha": "2026-10-27", "reproducciones": 584, "tipo": "real"}, {"fecha": "2026-10-28", "reproducciones": 549, "tipo": "real"}, {"fecha": "2026-10-29", "reproducciones": 760, "tipo": "real"}, {"fecha": "2026-10-30", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-10-31", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-11-01", "reproducciones": 658, "tipo": "real"}, {"fecha": "2026-11-02", "reproducciones": 735, "tipo": "real"}, {"fecha": "2026-11-03", "reproducciones": 584, "tipo": "real"}, {"fecha": "2026-11-04", "reproducciones": 549, "tipo": "real"}, {"fecha": "2026-11-05", "reproducciones": 760, "tipo": "real"}, {"fecha": "2026-11-06", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-11-07", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-11-08", "reproducciones": 658, "tipo": "real"}, {"fecha": "2026-11-09", "reproducciones": 735, "tipo": "real"}, {"fecha": "2026-11-10", "reproducciones": 584, "tipo": "real"}, {"fecha": "2026-11-11", "reproducciones": 549, "tipo": "real"}, {"fecha": "2026-11-12", "reproducciones": 760, "tipo": "real"}, {"fecha": "2026-11-13", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-11-14", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-11-15", "reproducciones": 658, "tipo": "real"}, {"fecha": "2026-11-16", "reproducciones": 735, "tipo": "real"}, {"fecha": "2026-11-17", "reproducciones": 584, "tipo": "real"}, {"fecha": "2026-11-18", "reproducciones": 549, "tipo": "real"}, {"fecha": "2026-11-19", "reproducciones": 760, "tipo": "real"}, {"fecha": "2026-11-20", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-11-21", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-11-22", "reproducciones": 658, "tipo": "real"}, {"fecha": "2026-11-23", "reproducciones": 735, "tipo": "real"}, {"fecha": "2026-11-24", "reproducciones": 584, "tipo": "real"}, {"fecha": "2026-11-25", "reproducciones": 549, "tipo": "real"}, {"fecha": "2026-11-26", "reproducciones": 760, "tipo": "real"}, {"fecha": "2026-11-27", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-11-28", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-11-29", "reproducciones": 658, "tipo": "real"}, {"fecha": "2026-11-30", "reproducciones": 735, "tipo": "real"}, {"fecha": "2026-12-01", "reproducciones": 584, "tipo": "real"}, {"fecha": "2026-12-02", "reproducciones": 549, "tipo": "real"}, {"fecha": "2026-12-03", "reproducciones": 760, "tipo": "real"}, {"fecha": "2026-12-04", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-12-05", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-12-06", "reproducciones": 658, "tipo": "real"}, {"fecha": "2026-12-07", "reproducciones": 735, "tipo": "real"}, {"fecha": "2026-12-08", "reproducciones": 584, "tipo": "real"}, {"fecha": "2026-12-09", "reproducciones": 549, "tipo": "real"}, {"fecha": "2026-12-10", "reproducciones": 760, "tipo": "real"}, {"fecha": "2026-12-11", "reproducciones": 547, "tipo": "real"}, {"fecha": "2026-12-12", "reproducciones": 823, "tipo": "real"}, {"fecha": "2026-12-13", "reproducciones": 658, "tipo": "real"}], "acciones_por_red": [{"fecha": "2026-10-23", "meta_pct": 90.2, "tiktok_pct": 9.8}, {"fecha": "2026-10-24", "meta_pct": 80.4, "tiktok_pct": 19.6}, {"fecha": "2026-10-25", "meta_pct": 84.4, "tiktok_pct": 15.6}, {"fecha": "2026-10-26", "meta_pct": 83.6, "tiktok_pct": 16.4}, {"fecha": "2026-10-27", "meta_pct": 91.8, "tiktok_pct": 8.2}, {"fecha": "2026-10-28", "meta_pct": 90.8, "tiktok_pct": 9.2}, {"fecha": "2026-10-29", "meta_pct": 94.3, "tiktok_pct": 5.7}, {"fecha": "2026-10-30", "meta_pct": 81.4, "tiktok_pct": 18.6}, {"fecha": "2026-10-31", "meta_pct": 86.8, "tiktok_pct": 13.2}, {"fecha": "2026-11-01", "meta_pct": 80.5, "tiktok_pct": 19.5}, {"fecha": "2026-11-02", "meta_pct": 83.5, "tiktok_pct": 16.5}, {"fecha": "2026-11-03", "meta_pct": 88.1, "tiktok_pct": 11.9}, {"fecha": "2026-11-04", "meta_pct": 80.4, "tiktok_pct": 19.6}, {"fecha": "2026-11-05", "meta_pct": 89.3, "tiktok_pct": 10.7}, {"fecha": "2026-11-06", "meta_pct": 90.9, "tiktok_pct": 9.1}, {"fecha": "2026-11-07", "meta_pct": 87.8, "tiktok_pct": 12.2}, {"fecha": "2026-11-08", "meta_pct": 87.8, "tiktok_pct": 12.2}, {"fecha": "2026-11-09", "meta_pct": 85.5, "tiktok_pct": 14.5}, {"fecha": "2026-11-10", "meta_pct": 93.3, "tiktok_pct": 6.7}, {"fecha": "2026-11-11", "meta_pct": 84.2, "tiktok_pct": 15.8}, {"fecha": "2026-11-12", "meta_pct": 81.6, "tiktok_pct": 18.4}, {"fecha": "2026-11-13", "meta_pct": 82.7, "tiktok_pct": 17.3}, {"fecha": "2026-11-14", "meta_pct": 88.9, "tiktok_pct": 11.1}, {"fecha": "2026-11-15", "meta_pct": 93.9, "tiktok_pct": 6.1}, {"fecha": "2026-11-16", "meta_pct": 88.6, "tiktok_pct": 11.4}, {"fecha": "2026-11-17", "meta_pct": 80.6, "tiktok_pct": 19.4}, {"fecha": "2026-11-18", "meta_pct": 84.0, "tiktok_pct": 16.0}, {"fecha": "2026-11-19", "meta_pct": 81.6, "tiktok_pct": 18.4}, {"fecha": "2026-11-20", "meta_pct": 85.0, "tiktok_pct": 15.0}, {"fecha": "2026-11-21", "meta_pct": 85.3, "tiktok_pct": 14.7}, {"fecha": "2026-11-22", "meta_pct": 94.5, "tiktok_pct": 5.5}, {"fecha": "2026-11-23", "meta_pct": 87.7, "tiktok_pct": 12.3}, {"fecha": "2026-11-24", "meta_pct": 93.1, "tiktok_pct": 6.9}, {"fecha": "2026-11-25", "meta_pct": 92.9, "tiktok_pct": 7.1}, {"fecha": "2026-11-26", "meta_pct": 81.9, "tiktok_pct": 18.1}, {"fecha": "2026-11-27", "meta_pct": 82.2, "tiktok_pct": 17.8}, {"fecha": "2026-11-28", "meta_pct": 95.1, "tiktok_pct": 4.9}, {"fecha": "2026-11-29", "meta_pct": 83.0, "tiktok_pct": 17.0}, {"fecha": "2026-11-30", "meta_pct": 91.8, "tiktok_pct": 8.2}, {"fecha": "2026-12-01", "meta_pct": 85.4, "tiktok_pct": 14.6}, {"fecha": "2026-12-02", "meta_pct": 80.9, "tiktok_pct": 19.1}, {"fecha": "2026-12-03", "meta_pct": 84.8, "tiktok_pct": 15.2}, {"fecha": "2026-12-04", "meta_pct": 82.0, "tiktok_pct": 18.0}, {"fecha": "2026-12-05", "meta_pct": 80.4, "tiktok_pct": 19.6}, {"fecha": "2026-12-06", "meta_pct": 89.6, "tiktok_pct": 10.4}, {"fecha": "2026-12-07", "meta_pct": 83.9, "tiktok_pct": 16.1}, {"fecha": "2026-12-08", "meta_pct": 84.3, "tiktok_pct": 15.7}, {"fecha": "2026-12-09", "meta_pct": 83.1, "tiktok_pct": 16.9}, {"fecha": "2026-12-10", "meta_pct": 89.7, "tiktok_pct": 10.3}, {"fecha": "2026-12-11", "meta_pct": 92.7, "tiktok_pct": 7.3}, {"fecha": "2026-12-12", "meta_pct": 95.0, "tiktok_pct": 5.0}, {"fecha": "2026-12-13", "meta_pct": 94.7, "tiktok_pct": 5.3}]};
+window.dash = {
+  _params: {},
+  _drawers: {},
+  data(id) {
+    const d = window.DATOS[id];
+    if (!d) return {status: 'error', data: null};
+    return {status: 'ok', data: d};
+  },
+  draw(name, fn) {
+    if (fn) { window.dash._drawers[name] = fn; }
+    const run = window.dash._drawers[name];
+    if (!run) return;
+    document.querySelectorAll(`[data-draw="${name}"]`).forEach(run);
+  },
+  params() { return window.dash._params; },
+  setParams(p) { Object.assign(window.dash._params, p); },
 };
-window.dash = (function(){
-  const draws = {};
-  const params = {};
-  const run = (name) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => draws[name](el));
-  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => Object.keys(draws).forEach(run), 150); });
-  return {
-    data: (id) => DATOS[id] ? {status: 'ok', data: DATOS[id]} : {status: 'missing', data: []},
-    draw: (name, fn) => { if (fn) draws[name] = fn; run(name); },
-    params: () => ({...params}),
-    setParams: (p) => Object.assign(params, p)
-  };
-})();
-</script>
-<script>
+
 const fmt = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['$', '']}).format(',');
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaCorta = (d) => `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`;
@@ -1092,7 +201,7 @@ const COLORES_RED = ['#2563eb', '#fe2c55', '#0f172a'];
 const falla = (el) => { const f = document.createElement('div'); f.className = 'sm-fail'; f.textContent = 'Failed to load'; el.appendChild(f); };
 
 // --- Selector de rango de fechas (inputs nativos del navegador) ---
-const RANGO_MIN = '2026-10-23', RANGO_MAX = '2026-11-28';
+const RANGO_MIN = '2026-10-23', RANGO_MAX = '2026-12-13';
 const etiquetaDia = (fecha) => { const dt = new Date(fecha + 'T00:00:00Z'); return `${dt.getUTCDate()} ${MESES[dt.getUTCMonth()]}`; };
 
 const inputDesde = document.getElementById('sm-desde');
@@ -1238,6 +347,7 @@ dash.draw('dona', (el) => {
   const ley = d3.select(el).append('div').attr('class', 'sm-legend');
   rows.forEach((r, i) => { const s = ley.append('span'); s.append('i').style('background', COLORES_RED[i % COLORES_RED.length]); s.append('span').text(`${r.red} · ${fmt(r.v)}%`); });
 });
+
 </script>
 </body>
 </html>
